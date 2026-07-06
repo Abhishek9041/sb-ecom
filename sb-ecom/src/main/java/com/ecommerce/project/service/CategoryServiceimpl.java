@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class CategoryServiceimpl implements CategoryService{
+public class  CategoryServiceimpl implements CategoryService{
 
     @Autowired
     private CategoryRepository categoryRepository;

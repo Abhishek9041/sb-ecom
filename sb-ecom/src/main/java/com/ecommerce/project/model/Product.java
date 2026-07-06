@@ -1,5 +1,7 @@
 package com.ecommerce.project.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSerializeAs;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
@@ -45,13 +47,19 @@ public class Product {
     private double discount;
 
     @ManyToOne
+    @ToString.Exclude
+    @JsonIgnore
     @JoinColumn(name = "category_id")
     private Category category;
 
     @ManyToOne
+    @ToString.Exclude
+    @JsonIgnore
     @JoinColumn(name = "seller_id")
     private User user;
 
+    @ToString.Exclude
+    @JsonIgnore
     @OneToMany(mappedBy = "product",cascade = {CascadeType.PERSIST,CascadeType.MERGE,CascadeType.REFRESH},fetch = FetchType.EAGER)
     private List<CartItem> products = new ArrayList<>();
 

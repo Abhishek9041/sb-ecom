@@ -25,7 +25,7 @@ import com.ecommerce.project.util.AuthUtil;
 import org.springframework.util.AutoPopulatingList;
 
 @Service
-public class CartServiceImpl implements CartService{
+public class  CartServiceImpl implements CartService{
 
     @Autowired
     AuthUtil authUtil;
@@ -70,7 +70,7 @@ public class CartServiceImpl implements CartService{
         newCartItem.setDiscount(product.getDiscount());
         newCartItem.setProductPrice(product.getSpecialPrice());
         cartItemRepository.save(newCartItem);
-        product.setQuantity(product.getQuantity());
+
         cart.setTotalPrice(cart.getTotalPrice() + (product.getSpecialPrice() * quantity));
         cartRepository.save(cart);
         CartDTO cartDTO = modelMapper.map(cart,CartDTO.class);
@@ -87,19 +87,31 @@ public class CartServiceImpl implements CartService{
 
     @Override
     public List<CartDTO> getAllCarts() {
+
         List<Cart> carts = cartRepository.findAll();
-        if(carts.isEmpty()){
+
+        if (carts.isEmpty()) {
             throw new APIException("No cart exist");
         }
-        List<CartDTO> cartDTOS = carts.stream()
-                .map(cart -> {
-                    CartDTO cartDTO = modelMapper.map(cart,CartDTO.class);
-                    List<ProductDTO> products = cart.getCartItems().stream()
-                            .map(p-> modelMapper.map(p.getProduct(),ProductDTO.class))
-                            .toList();
-                    cartDTO.setProducts(products);
-                    return cartDTO;
-                }).toList();
+
+        List<CartDTO> cartDTOS = carts.stream().map(cart -> {
+
+            CartDTO cartDTO = modelMapper.map(cart, CartDTO.class);
+
+            List<ProductDTO> products = cart.getCartItems().stream()
+                    .map(cartItem -> {
+                        ProductDTO productDTO = modelMapper.map(cartItem.getProduct(), ProductDTO.class);
+                        productDTO.setQuantity(cartItem.getQuantity());
+                        return productDTO;
+                    })
+                    .toList();
+
+            cartDTO.setProducts(products);
+
+            return cartDTO;
+
+        }).toList();
+
         return cartDTOS;
     }
 
