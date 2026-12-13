@@ -23,11 +23,11 @@ public class CategoryController {
 
     }
     @GetMapping("/public/categories")
-    private ResponseEntity<CategoryResponse> getCategories(@RequestParam(name = "PageNumber",defaultValue = AppConstant.PAGE_NUMBER,required = false) Integer PageNumber,
-                                                           @RequestParam(name = "PageSize",defaultValue = AppConstant.PAGE_SIZE  ,required = false) Integer PageSize,
+    private ResponseEntity<CategoryResponse> getCategories(@RequestParam(name = "pageNumber",defaultValue = AppConstant.PAGE_NUMBER,required = false) Integer pageNumber,
+                                                           @RequestParam(name = "pageSize",defaultValue = AppConstant.PAGE_SIZE  ,required = false) Integer pageSize,
                                                            @RequestParam(name = "sortBy",defaultValue = AppConstant.SORT_CATEGORIES_BY,required = false) String sortBy,
                                                            @RequestParam(name = "sortOrder",defaultValue = AppConstant.SORT_DIR,required = false) String sortOrder){
-        CategoryResponse categoryResponse = categoryService.getAllCategories(PageNumber,PageSize,sortBy,sortOrder);
+        CategoryResponse categoryResponse = categoryService.getAllCategories(pageNumber,pageSize,sortBy,sortOrder);
         return ResponseEntity.ok(categoryResponse);
     }
 

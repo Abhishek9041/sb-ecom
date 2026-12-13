@@ -14,6 +14,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 
@@ -63,7 +64,9 @@ public class WebSecurityConfig {
     }
     @Bean
     public SecurityFilterChain FilterChain(HttpSecurity http) throws Exception {
+
         http.csrf(csrf -> csrf.disable())
+                .cors(cors -> {})
                         .exceptionHandling( exception  ->
                                 exception.authenticationEntryPoint(unauthorizationHandler)
                                 )
@@ -75,10 +78,11 @@ public class WebSecurityConfig {
                                         .requestMatchers("/v3/api-docs/**").permitAll()
                                         .requestMatchers("/mydb/**").permitAll()
                                         .requestMatchers("/swagger-ui/**").permitAll()
-//                                        .requestMatchers("/api/public/**").permitAll()
-//                                        .requestMatchers("/api/admin/**").permitAll()
+                                        .requestMatchers("/api/public/**").permitAll()
+                                        .requestMatchers("/api/admin/**").hasRole("admin")
                                         .requestMatchers("/api/test/**").permitAll()
                                         .requestMatchers("/images/**").permitAll()
+                                        .requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
                                         .anyRequest().authenticated()
                                 ));
         http.authenticationProvider(authenticationProvider());

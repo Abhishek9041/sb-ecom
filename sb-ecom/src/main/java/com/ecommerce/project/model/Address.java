@@ -6,20 +6,16 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "addresses")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Address {
+public class  Address {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long AddressId;
+    private Long addressId;
 
     @NotBlank
     @Size(min = 5,message = "Street name must be atleast 5 character")
@@ -42,20 +38,21 @@ public class Address {
     private String country;
 
     @NotBlank
-    @Size(min = 5,message = "Pincode number must be atleast 5 character")
-    private String pincode;
+    @Size(min = 5,message = "pinCode number must be atleast 5 character")
+    @Column(name = "pincode")
+    private String pinCode;
 
 
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
 
-    public Address(String street, String buildingName, String city, String state, String country, String pincode) {
+    public Address(String street, String buildingName, String city, String state, String country, String pinCode) {
         this.street = street;
         this.buildingName = buildingName;
         this.city = city;
         this.state = state;
         this.country = country;
-        this.pincode = pincode;
+        this.pinCode = pinCode;
     }
 }

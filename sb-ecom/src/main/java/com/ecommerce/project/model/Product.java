@@ -30,7 +30,6 @@ public class Product {
     @Size(min = 8,message = "Product description should contain least 8 words")
     private String description;
 
-
     @PositiveOrZero
     private Integer quantity;
 

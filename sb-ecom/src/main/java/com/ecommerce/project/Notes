@@ -90,15 +90,15 @@ Now Next concept is :
 
     we use Pageable interface and PageRequest clas which implement this Pageable interface
 
-    PageNumber,PageSize Take this two parameter as input using requestparam
+    pageNumber,pageSize Take this two parameter as input using requestparam
 
-    Pageable PageDetails = PageRequest.of(PageNumber,PageSize);
+    Pageable PageDetails = PageRequest.of(pageNumber,pageSize);
     Page<Category> categoryPage = categoryRepository.findAll(PageDetails);
 
     List<Category> categories = categoryPage.getContent();
     HERE Page contain a list of object
-    Here PageNumber means in which page should you want to go like page means a bunch of customer
-    PageSize means = no. of customer in one page
+    Here pageNumber means in which page should you want to go like page means a bunch of customer
+    pageSize means = no. of customer in one page
     Along with that we have to create some other variable too
 
             private Integer pageNumber;
@@ -114,7 +114,7 @@ Now Next concept is :
 6).AppConstant
 
     It is a class which is used for defining all constant varibale at one place
-    for Ex. pageNumber,PageSize we want default value for these varible too
+    for Ex. pageNumber,pageSize we want default value for these varible too
             so such information is stored here so to change we can get all
             constant variable at one place
 
@@ -168,8 +168,25 @@ Now Next concept is :
 
 
 
-    6). Cascade.type = delete and orphanremoval = true they both are use
-        to delete or remoe child entiyy when parent entiy is deleted but
-        i did't understnd how they work
+    6). Yes—but they do different things. In a User → Post relationship:
+        @OneToMany(
+            mappedBy = "user",
+            cascade = CascadeType.REMOVE,
+            orphanRemoval = true
+        )
+        private List<Post> posts = new ArrayList<>();
+        CascadeType.REMOVE means:
+            userRepository.delete(user);
+            When the user is deleted, all their posts are also deleted.
 
+        orphanRemoval = true means:
+            user.getPosts().remove(post);
+            userRepository.save(user);
+            When one post is removed from that user’s posts list, that specific post is deleted from the database.
+
+        So:
+        Action	CascadeType.REMOVE	orphanRemoval = true
+        Delete the user	Deletes all posts	Posts may be deleted too as part of removal, but this is not its main purpose
+        Remove one post from the user’s list	Does not delete it	Deletes that removed post
+        Main use	Parent deletion	Child removed from collection
 

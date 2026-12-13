@@ -27,7 +27,7 @@ import java.util.Date;
 
 
 @Component
-public class JwtUtils {
+public class  JwtUtils {
     // Getting JWt from header
     private static  final Logger logger = LoggerFactory.getLogger(JwtUtils.class );
 
@@ -49,6 +49,13 @@ public class JwtUtils {
             return null;
         }
     }
+    public String getJwtFromHeader(HttpServletRequest request){
+        String bearerToken = request.getHeader("Authorization");
+        if(bearerToken != null && bearerToken.startsWith("Bearer ")){
+            return bearerToken.substring(7);
+        }
+        return null;
+    }
 
     public ResponseCookie generateJwtCookie(UserDetailsImpl userPrincipal){
         String jwt = generateTokenfromUserName(userPrincipal.getUsername());
@@ -56,6 +63,7 @@ public class JwtUtils {
                 .path("/api")
                 .maxAge(24*60*60)
                 .httpOnly(false)
+                .secure(false)
                 .build();
         return cookie;
     }

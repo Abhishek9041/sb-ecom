@@ -7,6 +7,7 @@ import com.ecommerce.project.model.CartItem;
 import com.ecommerce.project.model.Product;
 import com.ecommerce.project.model.User;
 import com.ecommerce.project.payload.CartDTO;
+import com.ecommerce.project.payload.CartItemDTO;
 import com.ecommerce.project.payload.ProductDTO;
 import com.ecommerce.project.payload.ProductResponse;
 import com.ecommerce.project.repositery.CartItemRepository;
@@ -52,9 +53,11 @@ public class  CartServiceImpl implements CartService{
                 cart.getCartId(),
                 productId
         );
+
         if(cartItem != null){
-            throw new APIException("Product" + product.getProductName() + "already exist");
+            throw new APIException("Product " + product.getProductName() + " already exist");
         }
+
         if(product.getQuantity() == 0){
             throw new APIException(product.getProductName() + "is not available");
 
@@ -199,7 +202,7 @@ public class  CartServiceImpl implements CartService{
         }
         cart.setTotalPrice(cart.getTotalPrice()-(cartItem.getProductPrice() * cartItem.getQuantity()) );
         cartItemRepository.deleteCartItemByProductIdAndCartId(cartId,productId);
-//        cartRepository.save(cart);
+        cartRepository.save(cart);
 
         return "product" + product.getProductName() + "has been removed from your cart";
     }
@@ -220,6 +223,47 @@ public class  CartServiceImpl implements CartService{
         cartItem = cartItemRepository.save(cartItem);
 
     }
+    @Transactional
+    @Override
+    public String createOrUpdateCartWithItems(List<CartItemDTO> cartItems) {
+        String emailId = authUtil.loggedInEmail();
+        Cart existingCart = cartRepository.findCartByEmail(emailId);
+        if(existingCart == null){
+            existingCart = new Cart();
+            existingCart.setTotalPrice(0.00);
+            existingCart.setUser(authUtil.loggedInUser());
+            existingCart = cartRepository.save(existingCart);
+
+        }
+        else{
+            cartItemRepository.deleteAllByCartId(existingCart.getCartId());
+
+        }
+        double totalPrice = 0.00;
+        for(CartItemDTO cartItemDTO:cartItems){
+            Long productId = cartItemDTO.getProductId();
+            Integer quantity = cartItemDTO.getQuantity();
+            Product product = productRepository.findById(productId).
+                    orElseThrow(() ->new ResourceNotFoundException("Product","productI",productId));
+
+            totalPrice += product.getSpecialPrice() * quantity;
+            CartItem cartItem = new CartItem();
+            cartItem.setProduct(product);
+            cartItem.setCart(existingCart);
+            cartItem.setQuantity(quantity);
+            cartItem.setProductPrice(product.getSpecialPrice());
+            cartItem.setDiscount(product.getDiscount());
+            cartItemRepository.save(cartItem);
+
+
+        }
+        existingCart.setTotalPrice(totalPrice);
+        cartRepository.save(existingCart);
+        return "Cart created/updated with the new items successfully";
+
+    }
+
+
 
     private Cart createCart(){
         Cart userCart = cartRepository.findCartByEmail(authUtil.loggedInEmail());
@@ -233,4 +277,5 @@ public class  CartServiceImpl implements CartService{
             return newCart;
         }
     }
+
 }

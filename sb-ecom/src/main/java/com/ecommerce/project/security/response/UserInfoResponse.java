@@ -17,6 +17,7 @@ public class UserInfoResponse {
     private String username;
     private String jwtToken;
     private List<String> roles;
+    private String email;
 
     public UserInfoResponse(Long id, String username, List<String> roles) {
         this.id = id;
@@ -24,10 +25,11 @@ public class UserInfoResponse {
         this.roles = roles;
     }
 
-    public UserInfoResponse(Long id, String username, String jwtToken, List<String> roles) {
+    public UserInfoResponse(Long id, String username, String jwtToken, List<String> roles,String email) {
         this.id = id;
         this.username = username;
         this.jwtToken = jwtToken;
         this.roles = roles;
+        this.email = email;
     }
 }

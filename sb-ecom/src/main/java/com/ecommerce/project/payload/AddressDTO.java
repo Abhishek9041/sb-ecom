@@ -1,10 +1,5 @@
 package com.ecommerce.project.payload;
 
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,7 +8,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 public class AddressDTO {
-    private Long AddressId;
+    private Long addressId;
     private String street;
 
     private String buildingName;
@@ -24,6 +19,6 @@ public class AddressDTO {
     private String country;
 
 
-    private String pincode;
+    private String pinCode;
 
 }

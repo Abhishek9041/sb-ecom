@@ -29,13 +29,13 @@ public class  CategoryServiceimpl implements CategoryService{
     @Autowired
     private ModelMapper modelMapper;
     @Override
-    public CategoryResponse getAllCategories(Integer PageNumber, Integer PageSize,String sortBy,String sortOrder) {
+    public CategoryResponse getAllCategories(Integer pageNumber, Integer pageSize,String sortBy,String sortOrder) {
         Sort sortByAndOrder = sortOrder.equalsIgnoreCase("asc") ?
                 Sort.by(sortBy).ascending()
                 : Sort.by(sortBy).descending();
 
-        Pageable PageDetails = PageRequest.of(PageNumber,PageSize,sortByAndOrder);
-        Page<Category> categoryPage = categoryRepository.findAll(PageDetails);
+        Pageable pageDetails = PageRequest.of(pageNumber,pageSize,sortByAndOrder);
+        Page<Category> categoryPage = categoryRepository.findAll(pageDetails);
 
         List<Category> categories = categoryPage.getContent();
         if(categories.isEmpty()){

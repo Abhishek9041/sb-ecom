@@ -7,10 +7,8 @@ import com.ecommerce.project.model.User;
 import com.ecommerce.project.payload.AddressDTO;
 import com.ecommerce.project.repositery.AddressRepository;
 import com.ecommerce.project.repositery.UserRepository;
-import jakarta.persistence.Id;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
-import org.springframework.ui.ModelMap;
 
 import java.util.List;
 
@@ -68,7 +66,7 @@ public class AddressServiceImpl implements AddressService{
         Address address = addressRepository.findById(addressId).orElseThrow(() ->
                 new ResourceNotFoundException("Address","Addressid",addressId));
         address.setCity(addressDTO.getCity());
-        address.setPincode(addressDTO.getPincode());
+        address.setPinCode(addressDTO.getPinCode());
         address.setState(addressDTO.getState());
         address.setCity(addressDTO.getCity());
         address.setBuildingName(addressDTO.getBuildingName());

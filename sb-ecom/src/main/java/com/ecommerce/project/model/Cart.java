@@ -19,6 +19,7 @@ public class Cart {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long cartId;
 
+    @ToString.Exclude
     @OneToOne
     @JoinColumn(name = "user_id")
     private User user;

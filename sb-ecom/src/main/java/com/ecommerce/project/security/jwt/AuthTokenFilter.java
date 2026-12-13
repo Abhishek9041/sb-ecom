@@ -37,8 +37,11 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         logger.debug("AuthTokenFilter called for URI: {} " , request.getRequestURI());
 
         try{
+
             String jwt = parsejwt(request);
+            logger.debug("AuthTokenFilter,jwt token after parsing: {} ",jwt);
             if(jwt != null && jwtUtils.validateJwtToken(jwt)){
+                logger.debug("AuthTokenFilter,This get passed : {} ", jwt);
                 String username = jwtUtils.getUserNameFromJWTToken(jwt);
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
@@ -57,9 +60,21 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         filterChain.doFilter(request,response);
     }
 
+//    private String parsejwt(HttpServletRequest request) {
+//        String jwt = jwtUtils.getJwtFromCookies(request);
+//        logger.debug("AuthTokenFilter.java:{} ",jwt);
+//        return jwt;
+//    }
     private String parsejwt(HttpServletRequest request) {
-        String jwt = jwtUtils.getJwtFromCookies(request);
-        logger.debug("AuthTokenFilter.java:{} ",jwt);
-        return jwt;
+        String jwtFromCookies = jwtUtils.getJwtFromCookies(request);
+        if(jwtFromCookies != null){
+            return jwtFromCookies;
+        }
+        String jwtFromHeader = jwtUtils.getJwtFromHeader(request);
+        if(jwtFromHeader != null){
+            return jwtFromHeader;
+        }
+        return null;
+
     }
 }

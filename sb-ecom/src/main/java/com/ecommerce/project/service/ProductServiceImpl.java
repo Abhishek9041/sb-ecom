@@ -18,11 +18,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class ProductServiceImpl implements ProductService{
@@ -40,6 +42,8 @@ public class ProductServiceImpl implements ProductService{
 
     @Value("${project.image}")
     private String path;
+    @Value("${image.base.url}")
+    private String imageBaseUrl;
 
     @Autowired
     private CartService cartService;
@@ -75,19 +79,32 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public ProductResponse getAllProduct(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder) {
+    public ProductResponse getAllProduct(Integer pageNumber, Integer pageSize, String sortBy, String sortOrder,String keyword,String category) {
         Sort sortByandOrder = sortOrder.equalsIgnoreCase("asc") ?
                 Sort.by(sortBy).ascending():
                 Sort.by(sortBy).descending();
+        Specification<Product> spec = Specification.unrestricted();
+        if(keyword != null && !keyword.isEmpty()){
+            spec = spec.and((root, query, criteriaBuilder) ->
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("productName")),"%" + keyword.toLowerCase() +"%"));
+        }
+        if(category != null && !category.isEmpty()){
+            spec = spec.and((root, query, criteriaBuilder) ->
+                    criteriaBuilder.like(root.get("category").get("categoryName"),category));
+        }
         Pageable pageDetail = PageRequest.of(pageNumber,pageSize,sortByandOrder);
-        Page<Product> productPage = productRepository.findAll(pageDetail);
+        Page<Product> productPage = productRepository.findAll(spec,pageDetail);
         List<Product> productList = productPage.getContent();
 
         if(productList.isEmpty()){
             throw  new APIException("No product found " );
         }
         List<ProductDTO> productDTOList = productList.stream().
-                map(product -> modelMapper.map(product,ProductDTO.class)).toList();
+                map(product -> {
+                    ProductDTO productDTO = modelMapper.map(product,ProductDTO.class);
+                    productDTO.setImage(constructImgageUrl(product.getImage()));
+                    return productDTO;
+                }).toList();
         ProductResponse productResponse = new ProductResponse();
         productResponse.setContent(productDTOList);
         productResponse.setPageNumber(productPage.getNumber());
@@ -97,6 +114,9 @@ public class ProductServiceImpl implements ProductService{
         productResponse.setLastPage(productPage.isLast());
         return productResponse;
 
+    }
+    private String constructImgageUrl(String imageName){
+        return imageBaseUrl.endsWith("/") ? imageBaseUrl + imageName: imageBaseUrl + "/" + imageName;
     }
 
     @Override
@@ -187,15 +207,15 @@ public class ProductServiceImpl implements ProductService{
     }
 
     @Override
-    public ProductDTO updateProductImage(Long productId, MultipartFile image) throws IOException {
+    public ProductDTO updateProductImage(Long productId, MultipartFile images) throws IOException {
         // Get the product from DB
         Product productfromedb = productRepository.findById(productId).
                 orElseThrow(()-> new ResourceNotFoundException("Product","productId",productId));
 
         // Upload Image to server
-        // Get the file name of uploaded image
+        // Get the file name of uploaded images
 
-        String fileName = fileService.uploadImage(path,image);
+        String fileName = fileService.uploadImage(path,images);
 
         // Updating the new file name to the product
         productfromedb.setImage(fileName);
