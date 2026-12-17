@@ -39,9 +39,9 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         try{
 
             String jwt = parsejwt(request);
-            logger.debug("AuthTokenFilter,jwt token after parsing: {} ",jwt);
+
             if(jwt != null && jwtUtils.validateJwtToken(jwt)){
-                logger.debug("AuthTokenFilter,This get passed : {} ", jwt);
+
                 String username = jwtUtils.getUserNameFromJWTToken(jwt);
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(

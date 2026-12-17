@@ -1,7 +1,9 @@
 package com.ecommerce.project.Controller;
 
+import com.ecommerce.project.config.AppConstant;
 import com.ecommerce.project.payload.OrderDTO;
 import com.ecommerce.project.payload.OrderRequestDTO;
+import com.ecommerce.project.payload.OrderResponse;
 import com.ecommerce.project.payload.StripePaymentDTO;
 import com.ecommerce.project.service.OrderService;
 import com.ecommerce.project.service.StripeService;
@@ -50,4 +52,15 @@ public class OrderController {
         PaymentIntent paymentIntent = stripeService.PaymentIntent(stripePaymentDTO);
         return new ResponseEntity<>(paymentIntent.getClientSecret(), HttpStatus.CREATED);
     }
+
+    @GetMapping("/admin/orders")
+    public ResponseEntity<OrderResponse> getAllOrders(@RequestParam(name = "pageNumber",defaultValue = AppConstant.PAGE_NUMBER,required = false) Integer pageNumber,
+                                                      @RequestParam(name = "pageSize",defaultValue = AppConstant.PAGE_SIZE  ,required = false) Integer pageSize,
+                                                      @RequestParam(name = "sortBy",defaultValue = AppConstant.SORT_ORDERS_BY,required = false) String sortBy,
+                                                      @RequestParam(name = "sortOrder",defaultValue = AppConstant.SORT_DIR,required = false) String sortOrder
+                                                      ){
+        OrderResponse orderResponse = orderService.getAllOrders(pageNumber,pageSize,sortBy,sortOrder);
+        return new ResponseEntity<OrderResponse>(orderResponse,HttpStatus.OK);
+    }
+
 }

@@ -79,7 +79,7 @@ public class WebSecurityConfig {
                                         .requestMatchers("/mydb/**").permitAll()
                                         .requestMatchers("/swagger-ui/**").permitAll()
                                         .requestMatchers("/api/public/**").permitAll()
-                                        .requestMatchers("/api/admin/**").hasRole("admin")
+                                        .requestMatchers("/api/admin/**").hasAnyRole("ADMIN")
                                         .requestMatchers("/api/test/**").permitAll()
                                         .requestMatchers("/images/**").permitAll()
                                         .requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
@@ -165,6 +165,3 @@ public class WebSecurityConfig {
     }
 
 }
-
-
-
